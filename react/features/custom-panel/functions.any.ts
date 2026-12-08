@@ -1,5 +1,5 @@
 import { IReduxState } from '../app/types';
-import { getInviteURL, isInviteURLReady } from '../base/connection/functions';
+import { getURLWithoutParams } from '../base/connection/utils';
 
 import { DEFAULT_CUSTOM_PANEL_THEME, DEFAULT_CUSTOM_PANEL_WIDTH } from './constants';
 
@@ -28,15 +28,20 @@ export function isCustomPanelEnabled(state: IReduxState): boolean {
 }
 
 /**
- * Returns the URL of the current meeting, as it is shared with invitees. The meeting unique
- * id changes every time the room is created, so the advisor backend needs the URL to tell
- * which room this is. Undefined until the location is known.
+ * Returns the URL of the meeting page, without its query and hash. The meeting unique id
+ * changes every time the room is created, so the advisor backend needs the URL to tell which
+ * room this is. It is not the invite URL: with a branded invite domain that one has another
+ * domain, and the backend compares the domain when an advisor is deployed to a full meeting
+ * URL. Undefined until the location is known.
  *
  * @param {IReduxState} state - The redux state.
  * @returns {string | undefined}
  */
 export function getCustomPanelMeetingUrl(state: IReduxState): string | undefined {
-    return isInviteURLReady(state) ? getInviteURL(state) : undefined;
+    // The connection has no location before it starts; the config gets it earlier.
+    const locationURL = state['features/base/connection'].locationURL ?? state['features/base/config'].locationURL;
+
+    return locationURL ? getURLWithoutParams(locationURL).href : undefined;
 }
 
 /**
