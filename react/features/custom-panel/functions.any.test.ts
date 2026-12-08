@@ -23,10 +23,20 @@ describe('getCustomPanelMeetingUrl', () => {
         expect(getCustomPanelMeetingUrl(stateWith({ locationURL }))).toBe(MEETING_URL);
     });
 
-    it('uses the invite domain of the branding, as the invite link does', () => {
+    it('keeps the domain of the page when the branding sets an invite domain', () => {
+        // The invite link then has another domain, and the advisor backend can compare the domain.
         const state = stateWith({ inviteDomain: 'invite.example.com', locationURL: new URL(MEETING_URL) });
 
-        expect(getCustomPanelMeetingUrl(state)).toBe('invite.example.com/tenant/room');
+        expect(getCustomPanelMeetingUrl(state)).toBe(MEETING_URL);
+    });
+
+    it('falls back to the location of the config, which is set before the connection', () => {
+        const state = {
+            'features/base/config': { locationURL: new URL(MEETING_URL) },
+            'features/base/connection': {}
+        } as unknown as IReduxState;
+
+        expect(getCustomPanelMeetingUrl(state)).toBe(MEETING_URL);
     });
 
     it('returns undefined before the location is known', () => {
