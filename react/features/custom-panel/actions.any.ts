@@ -31,7 +31,6 @@ export function resolveCustomPanelAdvisor() {
         const { advisorAvailabilityUrl, enabled, url: panelUrl } = state['features/base/config'].customPanel ?? {};
         const { jwt } = state['features/base/jwt'];
         const meetingId = getCurrentConference(state)?.getMeetingUniqueId();
-        const meetingUrl = getCustomPanelMeetingUrl(state);
 
         // Not isCustomPanelEnabled(): that depends on the result of this check.
         if (!enabled || !panelUrl || !advisorAvailabilityUrl || !jwt || !meetingId) {
@@ -52,6 +51,8 @@ export function resolveCustomPanelAdvisor() {
         url.searchParams.set('sessionId', meetingId);
 
         // An advisor can be deployed to a meeting room, which the backend knows by its URL.
+        const meetingUrl = getCustomPanelMeetingUrl(state);
+
         if (meetingUrl) {
             url.searchParams.set('meetingUrl', meetingUrl);
         }
