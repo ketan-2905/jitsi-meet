@@ -31,8 +31,7 @@ describe('resolveCustomPanelAdvisor', () => {
                 }
             },
             'features/base/connection': { locationURL },
-            'features/base/jwt': { jwt: 'jwt' },
-            'features/dynamic-branding': {}
+            'features/base/jwt': { jwt: 'jwt' }
         } as any;
     };
     const run = () => resolveCustomPanelAdvisor()((action: any) => dispatched.push(action), getState);
